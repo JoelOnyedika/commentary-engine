@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "commentary-engine"
+version = "0.2.0"
+description = "AI commentary / reaction video engine (render spine + local Whisper / GGUF LLM / Pocket TTS pipeline)"
+requires-python = ">=3.10"
+dependencies = ["pydantic>=2.5", "PyYAML>=6", "click>=8"]
+
+[project.optional-dependencies]
+ai = ["faster-whisper>=1.0", "pocket-tts>=3.1"]   # llama-cpp-python: see README (prebuilt CPU wheel index)
+dev = ["pytest>=7", "numpy", "scipy"]
+
+[project.scripts]
+commentary = "commentary.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+markers = ["media: needs ffmpeg/ffprobe on PATH and renders real video"]

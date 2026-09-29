@@ -1,0 +1,17 @@
+# One command from the project folder:   pip install -r requirements.txt
+# (FFmpeg must also be on your PATH, and you need your Qwen .gguf file. See README.)
+
+# Prebuilt CPU wheels for llama-cpp-python, so nothing has to be compiled.
+# If you would rather compile it yourself with Visual Studio, delete this line.
+--extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+
+pydantic>=2.5
+PyYAML>=6
+click>=8
+
+faster-whisper>=1.0
+llama-cpp-python>=0.3
+pocket-tts>=3.1      # brings PyTorch with it: it needs it for its voice model
+
+# the project itself, so the `commentary` command works
+-e .

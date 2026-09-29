@@ -1,0 +1,5 @@
+Optional sound effects go in this folder (see "Sound effects" in the README).
+
+The default config expects:   assets/impact.wav
+Any short .wav (or .mp3) works; point sound_effects.assets in commentary.yaml at your files.
+No file = interruptions simply play without a sound. Nothing breaks.

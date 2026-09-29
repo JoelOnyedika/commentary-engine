@@ -1,0 +1,6 @@
+# Fast first run: a small Whisper, only the first 8 chunks. Copy over commentary.yaml settings you need (model_path!).
+version: 1
+project: {output_directory: ./projects}
+transcription: {model: base}
+llm: {model_path: ./models/qwen2.5-7b-instruct-q4_k_m.gguf}
+analysis: {max_chunks: 8}

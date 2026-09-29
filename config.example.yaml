@@ -1,0 +1,79 @@
+# Copy to commentary.yaml (or pass --config). Relative paths resolve against this file's folder.
+version: 1
+
+project:
+  output_directory: ./projects
+
+tools:
+  ffmpeg: ffmpeg          # or a full path, e.g. "C:/tools/ffmpeg/bin/ffmpeg.exe"
+  ffprobe: ffprobe
+
+render:
+  profile: youtube_16_9   # youtube_16_9 | shorts_9_16 | square_1_1 | any name under "profiles"
+  preset: veryfast        # x264 speed/size tradeoff; veryfast suits CPU-only machines
+  crf: 20                 # lower = better quality, bigger file
+  audio_bitrate: 192k
+  audio_sample_rate: 48000
+  audio_channels: 2
+  ffmpeg_threads: 0       # 0 = FFmpeg decides; set 2 to leave CPU for other work
+
+# Output formats are data. Add your own; built-ins can be overridden by reusing their name.
+profiles:
+  shorts_720:
+    width: 720
+    height: 1280
+    fps: 30
+    fit: cover            # cover = fill frame and crop; contain = fit inside and add bars
+    focal_x: 0.5          # with cover: which part of the source to keep (0 = left, 1 = right)
+
+sound_effects:
+  enabled: true
+  volume: 0.6
+  assets:                 # semantic intent -> audio file
+    impact: assets/impact.wav
+
+# ---------------------------------------------------------------- Milestone 2: the AI providers
+transcription:
+  model: small            # tiny | base | small | medium ... (downloaded on first use) or a local folder. "base" if RAM is tight
+  device: cpu
+  compute_type: int8      # low memory on CPU
+  language: null          # null = detect
+
+llm:
+  model_path: ./models/qwen2.5-7b-instruct-q4_k_m.gguf   # relative to this file, or absolute e.g. "D:/models/qwen.gguf"
+  n_ctx: 4096             # context window. Bigger = more RAM. Keep <= 4096 on 8 GB
+  n_batch: 256
+  n_threads: 0            # 0 = half the logical CPUs. Try your physical core count
+  n_gpu_layers: 0         # CPU only. Raise when you have a GPU
+  temperature: 0.3
+  max_retries: 2          # re-asks after a malformed reply (the error is shown to the model)
+
+tts:
+  voice: alba             # built-in: alba, cosette, marius, javert, jean, anna, vera, fantine, charles, paul, eponine, azelma, george ...
+                          # or a path to your own .wav / .safetensors voice
+
+analysis:
+  max_chunks: null            # null = whole video. Set 8 for a quick first test
+  chunk_target_words: 25      # the pieces the argument grouping starts from
+  argument_window_chunks: 10  # chunks the model groups into arguments per call
+  argument_min_words: 40      # a group smaller than this is merged into a neighbour: one thought, not one sentence
+  # Global understanding: one pass over the transcript before any thought is generated, so the commentator already
+  # knows the whole video's topic, thesis and major points before reacting to any single moment of it.
+  max_understanding_words: 900    # transcript words fed to that one call (7B context limit); longer videos are honestly flagged as truncated
+  max_tokens_understanding: 900
+
+commentary:
+  # There is NO commentary-duration ceiling and NO cap on comments per argument: how much the commentator has to say
+  # is an output of how many thoughts genuinely earn their place, never a percentage of the source. The only real
+  # limits below are spacing (two pauses cannot occupy the same moment) and a single, deliberately low quality floor
+  # ("zero interruptions" is meant to be a high bar, not the default outcome of an aggressive filter).
+  min_rank_score: 3.0         # a thought ranked below this (0-10) is not worth writing
+  min_gap_seconds: 3          # source that must play between two comments (not a frequency limit; stops pauses stacking)
+  # What survives writing (only clear failures reject a draft; weaknesses are warnings, not rejections):
+  quality_check: true         # a second model call judges each draft like an editor
+  min_quality_score: 4        # an editor score below this is a warning
+  judge_reject_below: 2       # an editor score below this rejects the draft
+  accept_with_warnings: true  # use drafts that only have soft weaknesses (false = strict channel)
+  min_new_word_ratio: 0.4     # share of the comment's content words that should be new, not the speaker's own
+  max_retries: 2              # rewrites of a rejected draft (the reasons are shown to the model)
+  persona: null                # null = an engineer co-host who reacts to ANY topic. Or write your own text

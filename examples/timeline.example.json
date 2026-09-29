@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "events": [
+    { "type": "PAUSE_SOURCE", "at": 42.3, "duration": 4.0 },
+    { "type": "SOUND_EFFECT", "at": 42.3, "intent": "impact" },
+    { "type": "COMMENTARY", "at": 42.3, "offset": 0.3, "duration": 3.4,
+      "audio": "commentary/c01.wav", "script": "Wait, hold on. That's a much bigger claim than the evidence supports." },
+
+    { "type": "PAUSE_SOURCE", "at": 90.0, "duration": 2.0 },
+    { "type": "COMMENTARY", "at": 90.0, "offset": 0.2, "duration": 1.6,
+      "audio": "commentary/c02.wav", "script": "Okay, that one's actually fair." }
+  ]
+}

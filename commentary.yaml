@@ -1,0 +1,61 @@
+# Copy to commentary.yaml (or pass --config). Relative paths resolve against this file's folder.
+version: 1
+
+project:
+  output_directory: ./projects
+
+tools:
+  ffmpeg: ffmpeg          # or a full path, e.g. "C:/tools/ffmpeg/bin/ffmpeg.exe"
+  ffprobe: ffprobe
+
+render:
+  profile: youtube_16_9   # youtube_16_9 | shorts_9_16 | square_1_1 | any name under "profiles"
+  preset: veryfast        # x264 speed/size tradeoff; veryfast suits CPU-only machines
+  crf: 20                 # lower = better quality, bigger file
+  audio_bitrate: 192k
+  audio_sample_rate: 48000
+  audio_channels: 2
+  ffmpeg_threads: 0       # 0 = FFmpeg decides; set 2 to leave CPU for other work
+
+# Output formats are data. Add your own; built-ins can be overridden by reusing their name.
+profiles:
+  shorts_720:
+    width: 720
+    height: 1280
+    fps: 30
+    fit: cover            # cover = fill frame and crop; contain = fit inside and add bars
+    focal_x: 0.5          # with cover: which part of the source to keep (0 = left, 1 = right)
+
+sound_effects:
+  enabled: true
+  volume: 0.6
+  assets:                 # semantic intent -> audio file
+    impact: assets/impact.wav
+
+# ---------------------------------------------------------------- Milestone 2: the AI providers
+transcription:
+  model: small            # tiny | base | small | medium ... (downloaded on first use) or a local folder. "base" if RAM is tight
+  device: cpu
+  compute_type: int8      # low memory on CPU
+  language: null          # null = detect
+
+llm:
+  model_path: C:\Users\HomePC\Documents\Programming\Models\qwen\qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf
+  n_ctx: 4096             # context window. Bigger = more RAM. Keep <= 4096 on 8 GB
+  n_batch: 256
+  n_threads: 0            # 0 = half the logical CPUs. Try your physical core count
+  n_gpu_layers: 0         # CPU only. Raise when you have a GPU
+  temperature: 0.3
+  max_retries: 1          # re-asks after a malformed reply
+
+tts:
+  voice: alba             # built-in: alba, cosette, marius, javert, jean, anna, vera, fantine, charles, paul, eponine, azelma, george ...
+                          # or a path to your own .wav / .safetensors voice
+
+analysis:
+  max_chunks: null        # null = whole video. Set 8 for a quick first test
+
+commentary:
+  max_ratio: null         # null = automatic: 0.70 up to 180 s, 0.20 for longer. A ceiling, never a target
+  min_gap_seconds: 8      # minimum spacing between interruptions
+  persona: null           # null = curious, skeptical, technical-as-a-lens. Or write your own text
